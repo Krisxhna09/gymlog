@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 import type { RowDataPacket } from 'mysql2';
 import { loadConfig, loadDotEnv } from '../config.ts';
+import { buildMysqlSslOptions } from './pool.ts';
 
 interface MigrationRow extends RowDataPacket {
   version: string;
@@ -75,36 +76,55 @@ export async function runMigrations(): Promise<void> {
   loadDotEnv();
   const cfg = loadConfig();
 
-  // First connect without selecting a database so we can ensure it exists.
-  const bootstrapConn = await mysql.createConnection({
-    host: cfg.mysql.host,
-    port: cfg.mysql.port,
-    user: cfg.mysql.user,
-    password: cfg.mysql.password,
-    timezone: 'Z',
-    ...(cfg.mysql.ssl ? { ssl: { rejectUnauthorized: true } } : {}),
-  });
-
   const dbIdent = cfg.mysql.database.replace(/[^a-zA-Z0-9_]/g, '');
   if (!dbIdent || dbIdent !== cfg.mysql.database) {
-    await bootstrapConn.end();
     throw new Error(`Unsafe MYSQL_DATABASE name: ${cfg.mysql.database}`);
   }
 
-  await bootstrapConn.query(
-    `CREATE DATABASE IF NOT EXISTS \`${dbIdent}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-  );
-  await bootstrapConn.end();
-
-  const conn = await mysql.createConnection({
+  const ssl = buildMysqlSslOptions(cfg.mysql);
+  const baseConnOpts = {
     host: cfg.mysql.host,
     port: cfg.mysql.port,
     user: cfg.mysql.user,
     password: cfg.mysql.password,
-    database: cfg.mysql.database,
     timezone: 'Z',
-    ...(cfg.mysql.ssl ? { ssl: { rejectUnauthorized: true } } : {}),
-  });
+    ...(ssl ? { ssl } : {}),
+  };
+
+  let conn: mysql.Connection;
+  try {
+    // Prefer connecting directly to MYSQL_DATABASE (works on managed MySQL like Aiven defaultdb).
+    conn = await mysql.createConnection({
+      ...baseConnOpts,
+      database: cfg.mysql.database,
+    });
+  } catch (err: unknown) {
+    const errCode =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    const errNo =
+      typeof err === 'object' && err !== null && 'errno' in err
+        ? Number((err as { errno?: unknown }).errno)
+        : 0;
+    if (errCode !== 'ER_BAD_DB_ERROR' && errNo !== 1049) {
+      throw err;
+    }
+
+    const bootstrapConn = await mysql.createConnection(baseConnOpts);
+    try {
+      await bootstrapConn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${dbIdent}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+    } finally {
+      await bootstrapConn.end();
+    }
+
+    conn = await mysql.createConnection({
+      ...baseConnOpts,
+      database: cfg.mysql.database,
+    });
+  }
 
   try {
     await conn.execute(`

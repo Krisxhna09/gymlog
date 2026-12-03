@@ -239,12 +239,17 @@ test('End-to-end auth, Argon2id storage, CSRF, IDOR isolation, validation, units
     const createdWorkout = createWorkout.json.workout as { id: number; weightKg: number };
     assert.ok(Math.abs(createdWorkout.weightKg - 102.058) < 0.01);
 
-    // 6. Log height in Imperial (5 ft 10 in -> 177.80 cm) on 2026-11-15
-    // (Next monthly height check becomes due on 2026-12-15)
+    // 6. Log height in Imperial (5 ft 10 in -> 177.80 cm) 15 days ago
+    // (Next monthly height check is ~15 days in the future)
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const fifteenDaysAgo = new Date(Date.now() - 15 * 86_400_000).toISOString().slice(0, 10);
+    const tenDaysFromNow = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+    const fortyDaysFromNow = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+
     const addHeight = await clientA.request('/api/measurements/height', {
       method: 'POST',
       body: {
-        recordedDate: '2026-11-15',
+        recordedDate: fifteenDaysAgo,
         feet: 5,
         inches: 10,
         inputUnit: 'imperial',
@@ -306,13 +311,17 @@ test('End-to-end auth, Argon2id storage, CSRF, IDOR isolation, validation, units
     }
 
     // 9. Reminder scheduling, push notifications, snooze, disable & monthly height check
-    // User A has reminder_time = 09:00 UTC and last height on 2026-11-15 (next due 2026-12-15).
-    // At 2026-12-03 08:30 UTC: neither daily weight nor monthly height is due.
+    // Evaluate on a future day (tenDaysFromNow) so tests are deterministic regardless of wall-clock hour.
+    // At 08:30 UTC: neither daily weight (09:00) nor monthly height (~15 days ahead) is due.
     sentPushes.length = 0;
-    await evaluateUserReminders(db, 1, fakePushSender, new Date('2026-12-03T08:30:00Z'));
+    await evaluateUserReminders(db, 1, fakePushSender, new Date(`${tenDaysFromNow}T08:30:00Z`));
     assert.equal(
       db.notifications.some(
-        (n) => n.user_id === 1 && n.type === 'weight_reminder' && n.dismissed_at === null
+        (n) =>
+          n.user_id === 1 &&
+          n.type === 'weight_reminder' &&
+          n.trigger_date === tenDaysFromNow &&
+          n.dismissed_at === null
       ),
       false
     );
@@ -326,10 +335,14 @@ test('End-to-end auth, Argon2id storage, CSRF, IDOR isolation, validation, units
 
     // Advance clock to 09:05 UTC: daily weight reminder fires in-app + push!
     sentPushes.length = 0;
-    await evaluateUserReminders(db, 1, fakePushSender, new Date('2026-12-03T09:05:00Z'));
+    await evaluateUserReminders(db, 1, fakePushSender, new Date(`${tenDaysFromNow}T09:05:00Z`));
     assert.equal(
       db.notifications.some(
-        (n) => n.user_id === 1 && n.type === 'weight_reminder' && n.dismissed_at === null
+        (n) =>
+          n.user_id === 1 &&
+          n.type === 'weight_reminder' &&
+          n.trigger_date === tenDaysFromNow &&
+          n.dismissed_at === null
       ),
       true
     );
@@ -347,9 +360,9 @@ test('End-to-end auth, Argon2id storage, CSRF, IDOR isolation, validation, units
     await evaluateUserReminders(db, 1, fakePushSender, new Date(Date.now() + 5 * 60_000));
     assert.equal(sentPushes.length, 0);
 
-    // Advance 1 month + 1 day past last height entry (2026-12-16): monthly height check triggers!
+    // Advance 40 days past height baseline (well over 1 month): monthly height check triggers!
     sentPushes.length = 0;
-    await evaluateUserReminders(db, 1, fakePushSender, new Date('2026-12-16T08:30:00Z'));
+    await evaluateUserReminders(db, 1, fakePushSender, new Date(`${fortyDaysFromNow}T08:30:00Z`));
     assert.equal(
       db.notifications.some(
         (n) => n.user_id === 1 && n.type === 'height_monthly_prompt' && n.dismissed_at === null
@@ -358,21 +371,21 @@ test('End-to-end auth, Argon2id storage, CSRF, IDOR isolation, validation, units
     );
     assert.equal(sentPushes.some((p) => p.payload.title.includes('Height')), true);
 
-    // Recording today's weight resolves the weight reminder notification automatically
+    // Recording today's weight resolves today's weight reminder notification automatically
     const addWeight = await clientA.request('/api/measurements/weight', {
       method: 'POST',
       body: {
-        recordedDate: '2026-12-03',
+        recordedDate: todayUtc,
         weight: 180.2,
         inputUnit: 'imperial',
         note: 'Morning',
       },
     });
     assert.equal(addWeight.status, 201);
-    const activeWeightNotifs = (addWeight.json.notifications as { type: string }[]).filter(
-      (n) => n.type === 'weight_reminder'
-    );
-    assert.equal(activeWeightNotifs.length, 0);
+    const activeTodayWeightNotifs = (
+      addWeight.json.notifications as { type: string; triggerDate: string | null }[]
+    ).filter((n) => n.type === 'weight_reminder' && n.triggerDate === todayUtc);
+    assert.equal(activeTodayWeightNotifs.length, 0);
 
     // Disable reminders suppresses future evaluations
     const disableRes = await clientA.request('/api/reminders/settings', {

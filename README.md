@@ -83,6 +83,13 @@ MYSQL_PASSWORD=change_this_strong_mysql_password
 MYSQL_DATABASE=gymlog
 ```
 
+If using a managed cloud MySQL provider with a custom CA certificate (such as **Aiven** `ca.pem`), also set:
+
+```env
+MYSQL_SSL=true
+MYSQL_CA_CERT=-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----
+```
+
 ### 2. Run Migrations
 
 Build and run the idempotent migration runner (which creates `schema_migrations`, applies `db/migrations/*.sql`, and verifies SHA-256 checksums):

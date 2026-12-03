@@ -17,6 +17,8 @@ import {
   responseCompression,
 } from '../src/server/middleware/compression.ts';
 import { escapeHtml } from '../src/server/lib/escape.ts';
+import { loadConfig } from '../src/server/config.ts';
+import { buildMysqlSslOptions } from '../src/server/db/pool.ts';
 
 function mockReq(remoteAddress: string, headers: Record<string, string | string[] | undefined>): IncomingMessage {
   return {
@@ -311,4 +313,24 @@ test('escapeHtml neutralizes XSS vectors cleanly', () => {
     escaped,
     '&lt;script&gt;alert(&quot;xss&quot;)&lt;&#x2F;script&gt;&#39;&amp;&#x2F;'
   );
+});
+
+test('loadConfig and buildMysqlSslOptions support inline MYSQL_CA_CERT with escaped newlines', () => {
+  const cfg = loadConfig({
+    MYSQL_SSL: 'false',
+    MYSQL_CA_CERT: '-----BEGIN CERTIFICATE-----\\nABC123\\n-----END CERTIFICATE-----',
+  });
+  assert.equal(cfg.mysql.ssl, true);
+  assert.equal(
+    cfg.mysql.caCert,
+    '-----BEGIN CERTIFICATE-----\nABC123\n-----END CERTIFICATE-----'
+  );
+  const sslOpts = buildMysqlSslOptions(cfg.mysql);
+  assert.deepEqual(sslOpts, {
+    rejectUnauthorized: true,
+    ca: '-----BEGIN CERTIFICATE-----\nABC123\n-----END CERTIFICATE-----',
+  });
+
+  const plainCfg = loadConfig({ MYSQL_SSL: 'false' });
+  assert.equal(buildMysqlSslOptions(plainCfg.mysql), undefined);
 });

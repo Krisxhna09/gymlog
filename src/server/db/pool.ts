@@ -25,10 +25,26 @@ export interface DatabaseExecutor {
 }
 
 /**
+ * Builds strict TLS options when MYSQL_SSL=true or MYSQL_CA_CERT is provided.
+ */
+export function buildMysqlSslOptions(
+  mysqlCfg: AppConfig['mysql']
+): mysql.SslOptions | undefined {
+  if (!mysqlCfg.ssl && !mysqlCfg.caCert) {
+    return undefined;
+  }
+  return {
+    rejectUnauthorized: true,
+    ...(mysqlCfg.caCert ? { ca: mysqlCfg.caCert } : {}),
+  };
+}
+
+/**
  * Creates a MySQL2 connection pool configured for UTC timestamps, string dates,
  * and strictly parameterized prepared statements via `.execute()`.
  */
 export function createMysqlPool(mysqlCfg: AppConfig['mysql']): DatabaseExecutor {
+  const ssl = buildMysqlSslOptions(mysqlCfg);
   const pool = mysql.createPool({
     host: mysqlCfg.host,
     port: mysqlCfg.port,
@@ -41,7 +57,7 @@ export function createMysqlPool(mysqlCfg: AppConfig['mysql']): DatabaseExecutor 
     timezone: 'Z',
     dateStrings: ['DATE'],
     multipleStatements: false,
-    ...(mysqlCfg.ssl ? { ssl: { rejectUnauthorized: true } } : {}),
+    ...(ssl ? { ssl } : {}),
   });
 
   return {

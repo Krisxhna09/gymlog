@@ -13,6 +13,7 @@ export interface AppConfig {
     database: string;
     connectionLimit: number;
     ssl: boolean;
+    caCert?: string | null;
   };
   cookieSecure: 'auto' | boolean;
   sessionTtlHours: number;
@@ -70,12 +71,25 @@ function parseCookieSecure(raw: string | undefined): 'auto' | boolean {
   throw new Error(`Invalid COOKIE_SECURE value: ${raw}`);
 }
 
+function resolveCaCert(env: NodeJS.ProcessEnv): string | null {
+  const inline = env.MYSQL_CA_CERT?.trim();
+  if (inline) {
+    return inline.replace(/\\n/g, '\n');
+  }
+  const certPath = env.MYSQL_CA_CERT_PATH?.trim();
+  if (certPath) {
+    return fs.readFileSync(certPath, 'utf8');
+  }
+  return null;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const trustedRaw = env.TRUSTED_PROXIES ?? '';
   const trustedProxies = trustedRaw
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean);
+  const caCert = resolveCaCert(env);
 
   return {
     nodeEnv: env.NODE_ENV || 'development',
@@ -88,7 +102,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       password: env.MYSQL_PASSWORD || '',
       database: env.MYSQL_DATABASE || 'gymlog',
       connectionLimit: parseIntEnv('MYSQL_CONNECTION_LIMIT', 10, 1, 100),
-      ssl: env.MYSQL_SSL === 'true',
+      ssl: env.MYSQL_SSL === 'true' || Boolean(caCert),
+      caCert,
     },
     cookieSecure: parseCookieSecure(env.COOKIE_SECURE),
     sessionTtlHours: parseIntEnv('SESSION_TTL_HOURS', 168, 1, 720),
