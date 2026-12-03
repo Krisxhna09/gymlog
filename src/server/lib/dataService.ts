@@ -63,17 +63,15 @@ function toIsoString(val: Date | string): string {
 
 export async function listUserWorkouts(
   db: DatabaseExecutor,
-  userId: number,
-  limit = 500
+  userId: number
 ): Promise<WorkoutEntry[]> {
-  const safeLimit = Math.max(1, Math.min(1000, Math.floor(limit)));
   const [rows] = await db.execute<WorkoutRow[]>(
     `SELECT id, workout_date, exercise, sets, reps, weight_kg, notes, created_at, updated_at
      FROM workouts
      WHERE user_id = ?
      ORDER BY workout_date DESC, id DESC
-     LIMIT ?`,
-    [userId, safeLimit]
+     LIMIT 500`,
+    [userId]
   );
 
   return rows.map((r) => ({
@@ -91,17 +89,15 @@ export async function listUserWorkouts(
 
 export async function listUserWeights(
   db: DatabaseExecutor,
-  userId: number,
-  limit = 500
+  userId: number
 ): Promise<WeightEntry[]> {
-  const safeLimit = Math.max(1, Math.min(1000, Math.floor(limit)));
   const [rows] = await db.execute<WeightRow[]>(
     `SELECT id, recorded_date, weight_kg, note, created_at
      FROM weight_entries
      WHERE user_id = ?
      ORDER BY recorded_date DESC, created_at DESC, id DESC
-     LIMIT ?`,
-    [userId, safeLimit]
+     LIMIT 500`,
+    [userId]
   );
 
   return rows.map((r) => ({
@@ -115,17 +111,15 @@ export async function listUserWeights(
 
 export async function listUserHeights(
   db: DatabaseExecutor,
-  userId: number,
-  limit = 200
+  userId: number
 ): Promise<HeightEntry[]> {
-  const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
   const [rows] = await db.execute<HeightRow[]>(
     `SELECT id, recorded_date, height_cm, note, created_at
      FROM height_entries
      WHERE user_id = ?
      ORDER BY recorded_date DESC, created_at DESC, id DESC
-     LIMIT ?`,
-    [userId, safeLimit]
+     LIMIT 200`,
+    [userId]
   );
 
   return rows.map((r) => ({
@@ -139,17 +133,15 @@ export async function listUserHeights(
 
 export async function listUserNotifications(
   db: DatabaseExecutor,
-  userId: number,
-  limit = 50
+  userId: number
 ): Promise<NotificationItem[]> {
-  const safeLimit = Math.max(1, Math.min(100, Math.floor(limit)));
   const [rows] = await db.execute<NotificationRow[]>(
     `SELECT id, type, title, body, action_path, trigger_date, is_read, push_sent, created_at
      FROM notifications
      WHERE user_id = ? AND dismissed_at IS NULL
      ORDER BY created_at DESC, id DESC
-     LIMIT ?`,
-    [userId, safeLimit]
+     LIMIT 50`,
+    [userId]
   );
 
   return rows.map((r) => ({

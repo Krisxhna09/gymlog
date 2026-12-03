@@ -281,11 +281,11 @@ export class FakeMysqlDatabase implements DatabaseExecutor {
     }
 
     if (normalized.includes('FROM workouts WHERE user_id = ? ORDER BY')) {
-      const [uid, limit] = params as [number, number];
+      const [uid] = params as [number];
       const rows = this.workouts
         .filter((w) => w.user_id === uid)
         .sort((a, b) => b.workout_date.localeCompare(a.workout_date) || b.id - a.id)
-        .slice(0, limit);
+        .slice(0, 500);
       return [rows as unknown as T, []];
     }
 
@@ -353,11 +353,11 @@ export class FakeMysqlDatabase implements DatabaseExecutor {
     }
 
     if (normalized.includes('FROM weight_entries WHERE user_id = ? ORDER BY')) {
-      const [uid, limit] = params as [number, number];
+      const [uid] = params as [number];
       const rows = this.weights
         .filter((w) => w.user_id === uid)
         .sort((a, b) => b.recorded_date.localeCompare(a.recorded_date) || b.id - a.id)
-        .slice(0, limit);
+        .slice(0, 500);
       return [rows as unknown as T, []];
     }
 
@@ -405,11 +405,11 @@ export class FakeMysqlDatabase implements DatabaseExecutor {
     }
 
     if (normalized.includes('FROM height_entries WHERE user_id = ? ORDER BY')) {
-      const [uid, limit] = params as [number, number];
+      const [uid] = params as [number];
       const rows = this.heights
         .filter((h) => h.user_id === uid)
         .sort((a, b) => b.recorded_date.localeCompare(a.recorded_date) || b.id - a.id)
-        .slice(0, limit);
+        .slice(0, 200);
       return [rows as unknown as T, []];
     }
 
@@ -576,11 +576,11 @@ export class FakeMysqlDatabase implements DatabaseExecutor {
     }
 
     if (normalized.includes('FROM notifications WHERE user_id = ? AND dismissed_at IS NULL')) {
-      const [uid, limit] = params as [number, number];
+      const [uid] = params as [number];
       const rows = this.notifications
         .filter((n) => n.user_id === uid && n.dismissed_at === null)
         .sort((a, b) => b.created_at.getTime() - a.created_at.getTime() || b.id - a.id)
-        .slice(0, limit);
+        .slice(0, 50);
       return [rows as unknown as T, []];
     }
 
