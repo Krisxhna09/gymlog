@@ -1,4 +1,7 @@
-# Gymlog
+# Gymlog (`v1.0`)
+
+**Live App:** <https://gymlog-d2sc.onrender.com/>  
+**Release Tag:** `v1.0`
 
 **Gymlog** is a responsive, dark-theme gym performance and body measurement tracker backed by **MySQL 8+**, **Node.js**, **Express**, and **React**.
 
