@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   Bell,
   Dumbbell,
   LayoutDashboard,
@@ -22,6 +21,7 @@ import { WorkoutLogView } from './components/WorkoutLogView.tsx';
 import { MeasurementsView } from './components/MeasurementsView.tsx';
 import { RemindersView } from './components/RemindersView.tsx';
 import { AccountView } from './components/AccountView.tsx';
+import { BrandMark } from './components/ScaleBeam.tsx';
 
 function computeNextReminderSyncDelayMs(rs: ReminderSettings): number | null {
   const nowMs = Date.now();
@@ -234,7 +234,7 @@ export const App: React.FC = () => {
       <div className="boot-screen">
         <div className="boot-card">
           <div className="spinner" />
-          <div className="mono">Loading Gymlog...</div>
+          <div>Loading your record…</div>
         </div>
       </div>
     );
@@ -273,12 +273,10 @@ export const App: React.FC = () => {
       <aside className="sidebar" aria-label="Primary navigation">
         <div>
           <div className="brand-mark">
-            <div className="brand-badge" aria-hidden="true">
-              <Activity size={20} />
-            </div>
+            <BrandMark size={30} />
             <div>
               <div className="brand-name">GYMLOG</div>
-              <div className="brand-tag">Performance Lab</div>
+              <div className="brand-tag">Body &amp; strength record</div>
             </div>
           </div>
 
@@ -306,10 +304,9 @@ export const App: React.FC = () => {
           <div className="user-pill">
             <div style={{ minWidth: 0 }}>
               <div
-                className="mono"
                 style={{
-                  fontWeight: 700,
-                  fontSize: '0.88rem',
+                  fontWeight: 650,
+                  fontSize: '0.9rem',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                 }}
@@ -346,18 +343,14 @@ export const App: React.FC = () => {
       <div className="main-column">
         <header className="topbar">
           <div className="topbar-mobile-brand">
-            <div className="brand-badge" style={{ width: 34, height: 34 }} aria-hidden="true">
-              <Activity size={18} />
-            </div>
-            <span className="brand-name" style={{ fontSize: '1.05rem' }}>
-              GYMLOG
-            </span>
+            <BrandMark size={28} />
+            <span className="brand-name">GYMLOG</span>
           </div>
 
           <div className="topbar-title-wrap">
             <h1 className="topbar-title">{pageTitle}</h1>
             <div className="topbar-subtitle">
-              Signed in as <span className="mono">{user.userId}</span> ·{' '}
+              Signed in as <strong>{user.userId}</strong> ·{' '}
               {user.unitSystem === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lbs / ft-in)'}
             </div>
           </div>
@@ -876,7 +869,7 @@ export const App: React.FC = () => {
               className="toast"
               style={
                 t.tone === 'error'
-                  ? { borderColor: 'rgba(251, 113, 133, 0.45)', color: '#fecdd3' }
+                  ? { background: 'var(--signal)', borderColor: 'var(--signal-hover)' }
                   : undefined
               }
             >

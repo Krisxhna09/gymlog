@@ -459,7 +459,7 @@ export const MeasurementsView: React.FC<MeasurementsViewProps> = ({
             subtitle={`Hover or touch points to inspect entries (${unit})`}
             points={weightChartPoints}
             unitLabel={unit}
-            accentColor="#38BDF8"
+            accentColor="#15191D"
             gradientId="meas-weight-grad"
             emptyMessage="No weight entries in this window."
           />
@@ -477,7 +477,7 @@ export const MeasurementsView: React.FC<MeasurementsViewProps> = ({
             }
             points={workoutChartData.points}
             unitLabel={workoutChartData.unit}
-            accentColor="#C6FF3D"
+            accentColor="#245A7A"
             gradientId="meas-vol-grad"
             emptyMessage="Log workouts to inspect strength & volume progression."
           />

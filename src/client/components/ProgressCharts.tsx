@@ -24,7 +24,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
   subtitle,
   points,
   unitLabel,
-  accentColor = '#C6FF3D',
+  accentColor = '#15191D',
   gradientId,
   emptyMessage,
   height = 230,
@@ -138,7 +138,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={accentColor} stopOpacity="0.28" />
+                <stop offset="0%" stopColor={accentColor} stopOpacity="0.1" />
                 <stop offset="100%" stopColor={accentColor} stopOpacity="0.01" />
               </linearGradient>
             </defs>
@@ -150,16 +150,16 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                   y1={tick.y}
                   x2={width - padRight}
                   y2={tick.y}
-                  stroke="rgba(255,255,255,0.07)"
+                  stroke="rgba(21,25,29,0.1)"
                   strokeDasharray="4 4"
                 />
                 <text
                   x={padLeft - 8}
                   y={tick.y + 4}
                   textAnchor="end"
-                  fill="#6C778B"
+                  fill="#5A636B"
                   fontSize="11"
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="Archivo Variable, sans-serif" fontStretch="78%"
                 >
                   {tick.val.toFixed(0)}
                 </text>
@@ -187,7 +187,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                 y1={padTop}
                 x2={activePoint.x}
                 y2={geometry.baselineY}
-                stroke="rgba(255,255,255,0.18)"
+                stroke="rgba(21,25,29,0.28)"
                 strokeDasharray="3 3"
               />
             )}
@@ -200,7 +200,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                   cx={c.x}
                   cy={c.y}
                   r={isSelected ? 5.5 : 3.2}
-                  fill={isSelected ? accentColor : '#0B0D11'}
+                  fill={isSelected ? accentColor : '#FFFFFF'}
                   stroke={accentColor}
                   strokeWidth={isSelected ? 2.5 : 2}
                 />
@@ -227,9 +227,9 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                           ? 'end'
                           : 'middle'
                     }
-                    fill="#6C778B"
+                    fill="#5A636B"
                     fontSize="11"
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="Archivo Variable, sans-serif" fontStretch="78%"
                   >
                     {c.point.label}
                   </text>

@@ -3,8 +3,8 @@
   "short_name": "Gymlog",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0d11",
-  "theme_color": "#0b0d11",
+  "background_color": "#eceff1",
+  "theme_color": "#eceff1",
   "icons": [
     {
       "src": "/icon.svg",
