@@ -1,14 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Bell,
-  BellOff,
-  Clock,
-  Dumbbell,
-  Plus,
-  Ruler,
-  Scale,
-  TrendingUp,
-} from 'lucide-react';
+import { Clock, Dumbbell, Plus, TrendingUp } from 'lucide-react';
 import type {
   HeightEntry,
   NotificationItem,
@@ -27,6 +18,7 @@ import {
   weightUnitLabel,
 } from '../../shared/units.ts';
 import { InteractiveLineChart, buildWeightChartPoints } from './ProgressCharts.tsx';
+import { ScaleBeam, beamScaleFor, type BeamRow } from './ScaleBeam.tsx';
 
 export type NavTab = 'dashboard' | 'workouts' | 'measurements' | 'reminders' | 'account';
 
@@ -40,6 +32,17 @@ interface DashboardViewProps {
   onNavigate: (tab: NavTab) => void;
   onQuickAddWeight: (weight: number, date: string) => Promise<void>;
   onSnooze: (minutes: number, target?: 'all' | 'weight' | 'height') => Promise<void>;
+}
+
+const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+function parseYmd(ymd: string): Date {
+  const [y, m, d] = ymd.split('-').map((n) => Number.parseInt(n, 10));
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+}
+
+function shortDate(ymd: string): string {
+  return parseYmd(ymd).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -120,6 +123,62 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     [weights, unitSystem]
   );
 
+  // Last 14 days of weigh-ins; days without one are shown as tagged gaps.
+  const days = useMemo(() => {
+    const weightByDate = new Map<string, number>();
+    for (const w of weights) {
+      if (!weightByDate.has(w.recordedDate)) weightByDate.set(w.recordedDate, w.weightKg);
+    }
+    const trainedDates = new Set(workouts.map((w) => w.workoutDate));
+    const out: { ymd: string; dow: string; day: number; kg: number | null; trained: boolean }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const ymd = getLocalDateDaysAgo(i);
+      const d = parseYmd(ymd);
+      out.push({
+        ymd,
+        dow: DOW[d.getDay()] ?? '',
+        day: d.getDate(),
+        kg: weightByDate.get(ymd) ?? null,
+        trained: trainedDates.has(ymd),
+      });
+    }
+    return out;
+  }, [weights, workouts]);
+
+  const daysLogged = days.filter((d) => d.kg !== null).length;
+
+  const beamRows: BeamRow[] = useMemo(() => {
+    const bodyVal = stats.latestWeight ? kgToDisplayWeight(stats.latestWeight.weightKg, unitSystem) : null;
+    const bodyScale =
+      unitSystem === 'imperial'
+        ? { max: 400, step: 20, labelEvery: 100 }
+        : { max: 200, step: 10, labelEvery: 50 };
+    const top = stats.topPrs[0] ?? null;
+    const barVal = top ? kgToDisplayWeight(top[1].maxKg, unitSystem) : null;
+    const barScale = beamScaleFor(barVal ?? 0, unitSystem === 'imperial' ? 300 : 150);
+
+    return [
+      {
+        id: 'body',
+        label: 'Body weight',
+        sublabel: stats.latestWeight
+          ? `Weighed ${stats.latestWeight.recordedDate === todayStr ? 'today' : shortDate(stats.latestWeight.recordedDate)}`
+          : 'No weigh-in yet',
+        value: bodyVal,
+        ...bodyScale,
+        unit,
+      },
+      {
+        id: 'bar',
+        label: 'Top lift',
+        sublabel: top ? top[0] : 'Log a weighted set',
+        value: barVal,
+        ...barScale,
+        unit,
+      },
+    ];
+  }, [stats.latestWeight, stats.topPrs, unitSystem, unit, todayStr]);
+
   const unreadWeightNotif = notifications.find((n) => n.type === 'weight_reminder' && !n.isRead);
   const unreadHeightNotif = notifications.find(
     (n) => n.type === 'height_monthly_prompt' && !n.isRead
@@ -154,24 +213,36 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       (reminderSettings?.heightPromptDue && reminderSettings.enabled && !heightSnoozedActive)
   );
 
+  const loggedToday = reminderSettings?.loggedWeightToday ?? days[days.length - 1]?.kg != null;
+
+  const reminderMeta = !reminderSettings?.enabled
+    ? 'Reminders are off'
+    : snoozedActive
+      ? `Snoozed until ${new Date(reminderSettings!.snoozedUntil!).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`
+      : reminderSettings.loggedWeightToday
+        ? 'Today’s weigh-in is logged'
+        : `Due today · ${reminderSettings.timezone}`;
+
   return (
     <div className="form-stack" style={{ gap: 20 }}>
-      {/* Actionable Reminder Prompts */}
       {(unreadWeightNotif || showHeightPromptBanner) && (
         <div className="form-stack" style={{ gap: 10 }}>
           {unreadWeightNotif && (
             <div className="alert alert-volt" role="status">
               <div>
                 <div style={{ fontWeight: 700 }}>{unreadWeightNotif.title}</div>
-                <div style={{ fontSize: '0.86rem', opacity: 0.92 }}>{unreadWeightNotif.body}</div>
+                <div style={{ fontSize: '0.86rem', color: 'var(--ink-2)' }}>{unreadWeightNotif.body}</div>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
-                  onClick={() => onNavigate('measurements')}
+                  onClick={() => document.getElementById('quick-weight-input')?.focus()}
                 >
-                  Log Weight
+                  Log weight
                 </button>
                 <button
                   type="button"
@@ -187,24 +258,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {showHeightPromptBanner && (
             <div className="alert alert-cyan" role="status">
               <div>
-                <div style={{ fontWeight: 700 }}>Monthly Height Check-In Due</div>
-                <div style={{ fontSize: '0.86rem', opacity: 0.92 }}>
+                <div style={{ fontWeight: 700 }}>Monthly height check is due</div>
+                <div style={{ fontSize: '0.86rem' }}>
                   {reminderSettings?.lastHeightDate
-                    ? `Last height entry was on ${reminderSettings.lastHeightDate}. Record this month's height check.`
-                    : 'No height logged yet. Record your baseline height to compute BMI and complete your profile.'}
+                    ? `Your last height entry was ${reminderSettings.lastHeightDate}. Record this month’s check.`
+                    : 'No height logged yet. Add a baseline so Gymlog can work out your BMI.'}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => onNavigate('measurements')}
                 >
-                  Record Height
+                  Record height
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn-ghost btn-sm"
                   onClick={() => onSnooze(60, 'height')}
                 >
                   Snooze 1h
@@ -215,238 +286,214 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
-      {/* Bento KPI Row */}
-      <section className="kpi-grid" aria-label="Key metrics overview">
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>7-Day Volume</span>
-            <Dumbbell size={15} style={{ color: 'var(--accent-volt)' }} />
+      {/* Today's reading: body and bar on one beam */}
+      <section className="reading-plate" aria-labelledby="reading-heading">
+        <div className="reading-head">
+          <h2 id="reading-heading">Today’s reading</h2>
+          <span className="reading-head-meta">
+            {parseYmd(todayStr).toLocaleDateString(undefined, {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </span>
+        </div>
+
+        <div className="reading-beam">
+          <ScaleBeam
+            rows={beamRows}
+            pointerState={loggedToday ? 'balanced' : 'open'}
+            pointerLabel={loggedToday ? 'Logged today' : 'Weigh-in due'}
+            ariaLabel="Latest body weight and heaviest lift"
+            animate
+          />
+        </div>
+
+        <div className="reading-foot">
+          <div>
+            <div className="foot-label">
+              <span>Weigh-ins, last 14 days</span>
+              <span>
+                {daysLogged} of 14 logged
+              </span>
+            </div>
+            <div className="day-strip">
+              {days.map((d) => {
+                const isToday = d.ymd === todayStr;
+                const label = `${parseYmd(d.ymd).toLocaleDateString(undefined, {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'short',
+                })}: ${
+                  d.kg !== null ? formatWeight(d.kg, unitSystem) : 'no weigh-in'
+                }${d.trained ? ', trained' : ''}`;
+                return (
+                  <div
+                    key={d.ymd}
+                    className={`day-cell ${d.kg === null ? 'gap' : ''} ${d.trained ? 'trained' : ''} ${
+                      isToday ? 'today' : ''
+                    }`}
+                    title={label}
+                    aria-label={label}
+                    role="img"
+                  >
+                    <span className="day-cell-dow">
+                      {d.dow} {d.day}
+                    </span>
+                    <span className="day-cell-val">
+                      {d.kg !== null ? kgToDisplayWeight(d.kg, unitSystem).toFixed(1) : '—'}
+                    </span>
+                    <span className="day-cell-train" aria-hidden="true" />
+                  </div>
+                );
+              })}
+            </div>
+            <div className="day-legend" aria-hidden="true">
+              <span>
+                <i className="legend-swatch" /> Weighed in ({unit})
+              </span>
+              <span>
+                <i className="legend-swatch gap" /> Missed
+              </span>
+              <span>
+                <i className="legend-swatch trained" /> Trained
+              </span>
+            </div>
           </div>
-          <div className="kpi-value mono">
-            {stats.weekVolume.toLocaleString()} <span style={{ fontSize: '0.95rem' }}>{unit}</span>
+
+          <form onSubmit={handleQuickWeightSubmit}>
+            <div className="foot-label">
+              <label htmlFor="quick-weight-input" style={{ cursor: 'pointer' }}>
+                Weigh in
+              </label>
+              {loggedToday ? (
+                <span className="badge badge-emerald">Logged today</span>
+              ) : (
+                <span className="badge badge-coral">Not logged yet</span>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div className="input-with-btn" style={{ flex: 1 }}>
+                <input
+                  id="quick-weight-input"
+                  className="input mono"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min={unitSystem === 'imperial' ? '45' : '20'}
+                  max={unitSystem === 'imperial' ? '1100' : '500'}
+                  placeholder={unitSystem === 'imperial' ? '176.4' : '80.0'}
+                  value={quickWeight}
+                  onChange={(e) => setQuickWeight(e.target.value)}
+                  required
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    right: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--ink-3)',
+                    fontSize: '0.86rem',
+                  }}
+                >
+                  {unit}
+                </span>
+              </div>
+              <button type="submit" className="btn btn-primary" disabled={savingWeight || !quickWeight}>
+                <Plus size={16} aria-hidden="true" />
+                {savingWeight ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+            <div className="shortcut-row" style={{ marginTop: 14 }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('workouts')}>
+                <Dumbbell size={14} aria-hidden="true" /> Log workout
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('measurements')}>
+                <TrendingUp size={14} aria-hidden="true" /> Progress
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('reminders')}>
+                <Clock size={14} aria-hidden="true" /> Reminders
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* Readings strip */}
+      <section className="readings-strip" aria-label="Key readings">
+        <div className="reading-cell">
+          <div className="reading-cell-label">7-day volume</div>
+          <div className="reading-cell-value">
+            {stats.weekVolume.toLocaleString()}
+            <small>{unit}</small>
           </div>
-          <div className="kpi-meta">
+          <div className="reading-cell-meta">
             {stats.weekDays} training {stats.weekDays === 1 ? 'day' : 'days'} · {stats.weekSets} sets
           </div>
         </div>
 
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Latest Body Weight</span>
-            <Scale size={15} style={{ color: 'var(--accent-cyan)' }} />
-          </div>
-          <div className="kpi-value mono">
-            {stats.latestWeight ? formatWeight(stats.latestWeight.weightKg, unitSystem) : '—'}
-          </div>
-          <div className="kpi-meta">
+        <div className="reading-cell">
+          <div className="reading-cell-label">Weight trend</div>
+          <div className="reading-cell-value">
             {stats.weightDeltaDisplay !== null
-              ? `${stats.weightDeltaDisplay > 0 ? '+' : ''}${stats.weightDeltaDisplay.toFixed(1)} ${unit} recent trend`
-              : stats.latestWeight
-                ? `Logged ${stats.latestWeight.recordedDate}`
-                : 'No weight logged yet'}
+              ? `${stats.weightDeltaDisplay > 0 ? '+' : stats.weightDeltaDisplay < 0 ? '−' : ''}${Math.abs(
+                  stats.weightDeltaDisplay
+                ).toFixed(1)}`
+              : '—'}
+            {stats.weightDeltaDisplay !== null && <small>{unit}</small>}
+          </div>
+          <div className="reading-cell-meta">
+            {stats.weightDeltaDisplay !== null
+              ? `Across your last ${Math.min(weights.length, 8)} weigh-ins`
+              : 'Needs two weigh-ins'}
           </div>
         </div>
 
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Height &amp; BMI</span>
-            <Ruler size={15} style={{ color: 'var(--accent-emerald)' }} />
-          </div>
-          <div className="kpi-value mono">
-            {stats.latestHeight ? formatHeight(stats.latestHeight.heightCm, unitSystem) : '—'}
-          </div>
-          <div className="kpi-meta">
-            {stats.bmi !== null
-              ? `BMI ${stats.bmi.toFixed(1)} · Next check ${reminderSettings?.nextHeightDueDate ?? 'Monthly'}`
-              : 'Record height & weight to view BMI'}
+        <div className="reading-cell">
+          <div className="reading-cell-label">BMI</div>
+          <div className="reading-cell-value">{stats.bmi !== null ? stats.bmi.toFixed(1) : '—'}</div>
+          <div className="reading-cell-meta">
+            {stats.latestHeight
+              ? `${formatHeight(stats.latestHeight.heightCm, unitSystem)} · next check ${
+                  reminderSettings?.nextHeightDueDate ?? 'monthly'
+                }`
+              : 'Add your height to see BMI'}
           </div>
         </div>
 
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Weigh-In Reminder</span>
-            {reminderSettings?.enabled ? (
-              <Bell size={15} style={{ color: 'var(--accent-volt)' }} />
-            ) : (
-              <BellOff size={15} style={{ color: 'var(--text-muted)' }} />
-            )}
+        <div className="reading-cell">
+          <div className="reading-cell-label">Weigh-in reminder</div>
+          <div className="reading-cell-value">
+            {reminderSettings?.enabled ? reminderSettings.reminderTime : 'Off'}
           </div>
-          <div className="kpi-value mono">
-            {reminderSettings?.enabled ? reminderSettings.reminderTime : 'Paused'}
-          </div>
-          <div className="kpi-meta">
-            {!reminderSettings?.enabled
-              ? 'Reminders disabled'
-              : snoozedActive
-                ? `Snoozed until ${new Date(reminderSettings!.snoozedUntil!).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}`
-                : reminderSettings.loggedWeightToday
-                  ? 'Today’s weigh-in logged'
-                  : `Pending · ${reminderSettings.timezone}`}
-          </div>
+          <div className="reading-cell-meta">{reminderMeta}</div>
         </div>
       </section>
 
-      {/* Asymmetric Chart + Quick Log */}
       <section className="grid-asymmetric">
         <InteractiveLineChart
-          title="Body Weight Trend"
-          subtitle={`Recent entries displayed in ${unit}`}
+          title="Body weight"
+          subtitle={`Last ${Math.min(weights.length, 30)} weigh-ins, in ${unit}`}
           points={weightChartPoints}
           unitLabel={unit}
-          accentColor="#38BDF8"
+          accentColor="#15191D"
           gradientId="dash-weight-grad"
-          emptyMessage="Log at least one body weight measurement to visualize your progress curve."
+          emptyMessage="Log your first weigh-in to start the trend line."
         />
 
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
-          <div>
-            <div className="card-header" style={{ marginBottom: 12 }}>
-              <div>
-                <h3 className="card-title">Quick Check-In</h3>
-                <p className="card-subtitle">Fast weigh-in or launch workout logger</p>
-              </div>
-              {reminderSettings?.loggedWeightToday ? (
-                <span className="badge badge-emerald">Logged Today</span>
-              ) : (
-                <span className="badge badge-amber">Weigh-In Open</span>
-              )}
-            </div>
-
-            <form className="form-stack" onSubmit={handleQuickWeightSubmit}>
-              <div className="field">
-                <label htmlFor="quick-weight-input">Today’s Body Weight ({unit})</label>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input
-                    id="quick-weight-input"
-                    className="input mono"
-                    type="number"
-                    step="0.1"
-                    min={unitSystem === 'imperial' ? '45' : '20'}
-                    max={unitSystem === 'imperial' ? '1100' : '500'}
-                    placeholder={unitSystem === 'imperial' ? 'e.g. 176.4' : 'e.g. 80.0'}
-                    value={quickWeight}
-                    onChange={(e) => setQuickWeight(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={savingWeight || !quickWeight}
-                  >
-                    <Plus size={16} />
-                    {savingWeight ? 'Saving' : 'Save'}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <div
-            style={{
-              borderTop: '1px solid var(--border-subtle)',
-              paddingTop: 14,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-            }}
-          >
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              Shortcuts
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => onNavigate('workouts')}
-              >
-                <Dumbbell size={14} /> Log Workout
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => onNavigate('measurements')}
-              >
-                <TrendingUp size={14} /> Progress Charts
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => onNavigate('reminders')}
-              >
-                <Clock size={14} /> Reminder Controls
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Recent Workouts & Personal Records */}
-      <section className="grid-2">
         <div className="card">
           <div className="card-header">
             <div>
-              <h3 className="card-title">Recent Workouts</h3>
-              <p className="card-subtitle">Latest logged exercises</p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => onNavigate('workouts')}
-            >
-              View All
-            </button>
-          </div>
-
-          {workouts.length === 0 ? (
-            <div style={{ color: 'var(--text-muted)', padding: '18px 0' }}>
-              No workouts logged yet. Head to Workout Log to record your first session.
-            </div>
-          ) : (
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Exercise</th>
-                    <th>Sets × Reps</th>
-                    <th>Load</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {workouts.slice(0, 6).map((w) => (
-                    <tr key={w.id}>
-                      <td className="mono" style={{ color: 'var(--text-muted)' }}>
-                        {w.workoutDate}
-                      </td>
-                      <td style={{ fontWeight: 600 }}>{w.exercise}</td>
-                      <td className="mono">
-                        {w.sets} × {w.reps}
-                      </td>
-                      <td className="mono" style={{ color: 'var(--accent-volt)' }}>
-                        {formatWeight(w.weightKg, unitSystem)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Top Lifts &amp; Est. 1RM</h3>
-              <p className="card-subtitle">Heaviest logged sets across exercises</p>
+              <h3 className="card-title">Best lifts</h3>
+              <p className="card-subtitle">Heaviest set per exercise, with estimated 1RM</p>
             </div>
           </div>
 
           {stats.topPrs.length === 0 ? (
-            <div style={{ color: 'var(--text-muted)', padding: '18px 0' }}>
-              Personal records will appear automatically as you log weighted movements.
+            <div style={{ color: 'var(--ink-3)', padding: '18px 0' }}>
+              Your best lifts appear here once you log weighted sets.
             </div>
           ) : (
             <div className="table-wrap">
@@ -454,21 +501,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <thead>
                   <tr>
                     <th>Exercise</th>
-                    <th>Best Load</th>
-                    <th>Est. 1RM</th>
-                    <th>Date</th>
+                    <th style={{ textAlign: 'right' }}>Best</th>
+                    <th style={{ textAlign: 'right' }}>Est. 1RM</th>
                   </tr>
                 </thead>
                 <tbody>
                   {stats.topPrs.map(([exercise, pr]) => (
                     <tr key={exercise}>
-                      <td style={{ fontWeight: 600 }}>{exercise}</td>
-                      <td className="mono" style={{ color: 'var(--accent-volt)' }}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{exercise}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--ink-3)' }}>{shortDate(pr.date)}</div>
+                      </td>
+                      <td className="mono" style={{ textAlign: 'right' }}>
                         {formatWeight(pr.maxKg, unitSystem)}
                       </td>
-                      <td className="mono">{formatWeight(pr.est1RmKg, unitSystem)}</td>
-                      <td className="mono" style={{ color: 'var(--text-muted)' }}>
-                        {pr.date}
+                      <td className="mono" style={{ textAlign: 'right', color: 'var(--ink-3)' }}>
+                        {formatWeight(pr.est1RmKg, unitSystem)}
                       </td>
                     </tr>
                   ))}
@@ -477,6 +525,60 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           )}
         </div>
+      </section>
+
+      <section className="card" aria-labelledby="recent-heading">
+        <div className="card-header">
+          <div>
+            <h3 className="card-title" id="recent-heading">
+              Recent sets
+            </h3>
+            <p className="card-subtitle">Newest first</p>
+          </div>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('workouts')}>
+            Open workout log
+          </button>
+        </div>
+
+        {workouts.length === 0 ? (
+          <div style={{ color: 'var(--ink-3)', padding: '18px 0', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span>No sets logged yet.</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('workouts')}>
+              <Dumbbell size={14} aria-hidden="true" /> Log your first workout
+            </button>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Exercise</th>
+                  <th style={{ textAlign: 'right' }}>Sets × reps</th>
+                  <th style={{ textAlign: 'right' }}>Load</th>
+                  <th style={{ textAlign: 'right' }}>Volume</th>
+                </tr>
+              </thead>
+              <tbody>
+                {workouts.slice(0, 6).map((w, idx) => (
+                  <tr key={w.id} className={`ink-${idx}`}>
+                    <td style={{ whiteSpace: 'nowrap' }}>{shortDate(w.workoutDate)}</td>
+                    <td style={{ fontWeight: 600 }}>{w.exercise}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>
+                      {w.sets} × {w.reps}
+                    </td>
+                    <td className="mono" style={{ textAlign: 'right' }}>
+                      {formatWeight(w.weightKg, unitSystem)}
+                    </td>
+                    <td className="mono" style={{ textAlign: 'right' }}>
+                      {Math.round(w.sets * w.reps * kgToDisplayWeight(w.weightKg, unitSystem)).toLocaleString()} {unit}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

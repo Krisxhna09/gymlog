@@ -14,7 +14,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': {
+      // Proxy API calls only; /api/client.ts is client source served by Vite.
+      '^/api/(?!client\.ts)': {
         target: 'http://localhost:3000',
         changeOrigin: false,
       },

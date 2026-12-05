@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T03:18:30.881Z",
+  "title": "Design System: Gymlog",
+  "extensions": {
+    "colorMeta": {
+      "enamel": {
+        "role": "neutral",
+        "displayName": "White Enamel",
+        "tonalRamp": [
+          "#23272a",
+          "#3d464d",
+          "#566671",
+          "#6f8695",
+          "#94a3ad",
+          "#b8c1c6",
+          "#d8dcdf",
+          "#f1f2f3"
+        ]
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "Enamel Plate",
+        "tonalRamp": [
+          "#22262a",
+          "#3c454d",
+          "#556372",
+          "#6d8297",
+          "#93a1ae",
+          "#b8bfc7",
+          "#d8dbdf",
+          "#f1f2f3"
+        ]
+      },
+      "plate-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Plate",
+        "tonalRamp": [
+          "#23272a",
+          "#3e464c",
+          "#576570",
+          "#708594",
+          "#95a2ac",
+          "#b9c0c6",
+          "#d8dcde",
+          "#f1f2f3"
+        ]
+      },
+      "well-white": {
+        "role": "neutral",
+        "displayName": "Well White",
+        "tonalRamp": [
+          "#262626",
+          "#454545",
+          "#636363",
+          "#828282",
+          "#a1a1a1",
+          "#bfbfbf",
+          "#dbdbdb",
+          "#f2f2f2"
+        ]
+      },
+      "nickel-1": {
+        "role": "neutral",
+        "displayName": "Nickel 1",
+        "tonalRamp": [
+          "#23272a",
+          "#3e474c",
+          "#576870",
+          "#708894",
+          "#95a5ac",
+          "#b9c1c6",
+          "#d8dcde",
+          "#f1f3f3"
+        ]
+      },
+      "nickel-2": {
+        "role": "neutral",
+        "displayName": "Nickel 2",
+        "tonalRamp": [
+          "#242629",
+          "#3f454b",
+          "#5a646d",
+          "#748390",
+          "#97a1aa",
+          "#bac0c4",
+          "#d9dcde",
+          "#f2f2f3"
+        ]
+      },
+      "nickel-3": {
+        "role": "neutral",
+        "displayName": "Nickel 3",
+        "tonalRamp": [
+          "#242728",
+          "#404549",
+          "#5c646b",
+          "#77838d",
+          "#9aa2a8",
+          "#bbc0c3",
+          "#d9dcdd",
+          "#f2f2f3"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "tonalRamp": [
+          "#232729",
+          "#3e464b",
+          "#58666f",
+          "#728592",
+          "#96a3ab",
+          "#b9c0c5",
+          "#d9dcde",
+          "#f1f2f3"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "tonalRamp": [
+          "#242729",
+          "#40464a",
+          "#5b656c",
+          "#76848f",
+          "#98a2a9",
+          "#bbc0c4",
+          "#d9dcdd",
+          "#f2f2f3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Engraved Ink",
+        "tonalRamp": [
+          "#22262a",
+          "#3d454d",
+          "#556371",
+          "#6e8296",
+          "#94a1ae",
+          "#b8bfc7",
+          "#d8dbdf",
+          "#f1f2f3"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Engraved Ink 2",
+        "tonalRamp": [
+          "#232629",
+          "#3f454b",
+          "#59636e",
+          "#748291",
+          "#97a1aa",
+          "#babfc5",
+          "#d9dbde",
+          "#f1f2f3"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Engraved Ink 3",
+        "tonalRamp": [
+          "#242628",
+          "#404549",
+          "#5c646b",
+          "#77838d",
+          "#9aa1a8",
+          "#bbbfc3",
+          "#d9dbdd",
+          "#f2f2f3"
+        ]
+      },
+      "ink-4": {
+        "role": "neutral",
+        "displayName": "Engraved Ink 4",
+        "tonalRamp": [
+          "#252628",
+          "#414548",
+          "#5d646a",
+          "#79838b",
+          "#9ba1a6",
+          "#bcbfc2",
+          "#dadbdd",
+          "#f2f2f3"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Balance-Pointer Red",
+        "tonalRamp": [
+          "#371715",
+          "#6a241f",
+          "#a32c24",
+          "#dc3428",
+          "#db6e66",
+          "#e1a29e",
+          "#ebcecc",
+          "#f7eeee"
+        ]
+      },
+      "signal-hover": {
+        "role": "primary",
+        "displayName": "Pressed Red",
+        "tonalRamp": [
+          "#381714",
+          "#6c231e",
+          "#a62a21",
+          "#e03124",
+          "#de6c63",
+          "#e2a19c",
+          "#eccdcb",
+          "#f7eeed"
+        ]
+      },
+      "signal-tint": {
+        "role": "primary",
+        "displayName": "Red Wash",
+        "tonalRamp": [
+          "#341c18",
+          "#632e27",
+          "#973d30",
+          "#cb4c39",
+          "#d07d71",
+          "#dbaba4",
+          "#e8d2cf",
+          "#f6efee"
+        ]
+      },
+      "balanced": {
+        "role": "secondary",
+        "displayName": "Enamel Green",
+        "tonalRamp": [
+          "#1b322a",
+          "#2c5e4d",
+          "#398e71",
+          "#46be95",
+          "#79c8ad",
+          "#a9d6c6",
+          "#d1e6df",
+          "#eff5f3"
+        ]
+      },
+      "balanced-tint": {
+        "role": "secondary",
+        "displayName": "Green Wash",
+        "tonalRamp": [
+          "#202d27",
+          "#375346",
+          "#4c7b65",
+          "#60a484",
+          "#8bb7a2",
+          "#b3ccc0",
+          "#d5e1dc",
+          "#f0f4f2"
+        ]
+      },
+      "caution": {
+        "role": "tertiary",
+        "displayName": "Brass Caution",
+        "tonalRamp": [
+          "#3e2b0f",
+          "#784f11",
+          "#bb740c",
+          "#fe9906",
+          "#f2b050",
+          "#edc891",
+          "#f1dfc6",
+          "#f9f3ec"
+        ]
+      },
+      "caution-tint": {
+        "role": "tertiary",
+        "displayName": "Caution Wash",
+        "tonalRamp": [
+          "#342a18",
+          "#634c26",
+          "#977030",
+          "#cb9439",
+          "#d1ad71",
+          "#dbc6a4",
+          "#e8decf",
+          "#f6f3ee"
+        ]
+      },
+      "steel": {
+        "role": "tertiary",
+        "displayName": "Gauge Steel",
+        "tonalRamp": [
+          "#192a33",
+          "#294c61",
+          "#347093",
+          "#3f93c5",
+          "#75accd",
+          "#a6c6d8",
+          "#d0dee7",
+          "#eff3f6"
+        ]
+      },
+      "steel-tint": {
+        "role": "tertiary",
+        "displayName": "Steel Wash",
+        "tonalRamp": [
+          "#1d292f",
+          "#314a59",
+          "#426c85",
+          "#528fb2",
+          "#81a9c0",
+          "#adc4d1",
+          "#d3dee4",
+          "#f0f3f5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Engraved Display",
+        "purpose": "Landing headline only; wide uppercase caps."
+      },
+      "headline": {
+        "displayName": "Engraved Headline",
+        "purpose": "Landing section heads and closing call; wide uppercase."
+      },
+      "title": {
+        "displayName": "Plate Title",
+        "purpose": "Topbar title, reading-plate head, auth plate title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose at 15px; lede 1.08rem within 54ch."
+      },
+      "plate-label": {
+        "displayName": "Plate Label",
+        "purpose": "Beam row names, spec terms, plate heads; uppercase at width 112%."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, reading and KPI labels; uppercase ink-3."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Large measured values on the readings strip and KPIs; condensed tabular."
+      },
+      "reading-inline": {
+        "displayName": "Inline Reading",
+        "purpose": "Every number inside tables, inputs and sentences."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plate",
+        "value": "0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 4px -2px rgba(21,25,29,0.12), 0 12px 24px -16px rgba(21,25,29,0.22)",
+        "purpose": "Every resting plate."
+      },
+      {
+        "name": "pop",
+        "value": "0 18px 40px -18px rgba(21,25,29,0.35), 0 2px 6px rgba(21,25,29,0.08)",
+        "purpose": "Auth form plate, notification popover, toasts."
+      },
+      {
+        "name": "well-inset",
+        "value": "0 1px 2px rgba(21,25,29,0.06) inset",
+        "purpose": "Inputs."
+      },
+      {
+        "name": "primary-press",
+        "value": "0 1px 0 rgba(255,255,255,0.2) inset, 0 2px 6px -2px rgba(196,42,31,0.5)",
+        "purpose": "Red primary button only."
+      },
+      {
+        "name": "select-ring",
+        "value": "0 0 0 1px var(--ink)",
+        "purpose": "Doubled ink ring for selected wells (today cell, active unit card)."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgba(21,25,29,0.12)",
+        "purpose": "Input focus, with border to ink."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Needle swing, button press, switch thumb."
+      },
+      {
+        "name": "state",
+        "value": "140ms ease",
+        "purpose": "Color, border and background transitions on controls."
+      },
+      {
+        "name": "needle",
+        "value": "1200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Pointer needle moving between balanced and open."
+      },
+      {
+        "name": "poise-settle",
+        "value": "1500ms exponential ease-out (1 - 2^(-10t))",
+        "purpose": "Poises slide from zero and readouts count up once on load; final state under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-collapse",
+        "value": "1080px"
+      },
+      {
+        "name": "dock",
+        "value": "920px"
+      },
+      {
+        "name": "beam-compact",
+        "value": "720px"
+      },
+      {
+        "name": "single-column",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one red action per view.",
+      "html": "<button class=\"ds-btn-primary\">Create account</button>",
+      "css": ".ds-btn-primary{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:6px;border:1px solid #9e1f16;background:var(--signal,#c42a1f);color:#fff;font-weight:650;font-size:0.92rem;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,0.2) inset,0 2px 6px -2px rgba(196,42,31,0.5);transition:background-color 140ms ease,transform 140ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:var(--signal-hover,#a92117)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid var(--ink,#15191d);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Plate button for every non-primary action.",
+      "html": "<button class=\"ds-btn-secondary\">Sign in</button>",
+      "css": ".ds-btn-secondary{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:6px;border:1px solid var(--rule-strong,#b3bbc1);background:var(--plate,#f8f9fa);color:var(--ink,#15191d);font-weight:650;font-size:0.92rem;cursor:pointer;box-shadow:0 1px 2px rgba(21,25,29,0.08);transition:background-color 140ms ease,border-color 140ms ease}.ds-btn-secondary:hover{background:#fff;border-color:var(--nickel-3,#9aa3aa)}.ds-btn-secondary:active{transform:translateY(1px)}.ds-btn-secondary:focus-visible{outline:2px solid var(--ink,#15191d);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet tertiary action.",
+      "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn-ghost{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;padding:10px 16px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--ink-2,#3c444c);font-weight:650;font-size:0.92rem;cursor:pointer;transition:background-color 140ms ease,color 140ms ease}.ds-btn-ghost:hover{background:var(--plate-sunk,#e3e7ea);color:var(--ink,#15191d)}.ds-btn-ghost:focus-visible{outline:2px solid var(--ink,#15191d);outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White well set into a plate; ink focus.",
+      "html": "<label class=\"ds-field\"><span>Body weight</span><input class=\"ds-input\" placeholder=\"82.4\"></label>",
+      "css": ".ds-field{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:flex;flex-direction:column;gap:6px}.ds-field span{font-size:0.8rem;font-weight:600;color:var(--ink-2,#3c444c)}.ds-input{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;padding:10px 12px;border-radius:6px;border:1px solid var(--rule-strong,#b3bbc1);background:#fff;color:var(--ink,#15191d);font-size:15px;outline:none;box-shadow:0 1px 2px rgba(21,25,29,0.06) inset;transition:border-color 140ms ease,box-shadow 140ms ease}.ds-input::placeholder{color:var(--ink-4,#7d868e)}.ds-input:hover{border-color:var(--nickel-3,#9aa3aa)}.ds-input:focus{border-color:var(--ink,#15191d);box-shadow:0 0 0 3px rgba(21,25,29,0.12)}"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Plate sidebar items; active inverts to solid ink.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-item active\">Home</button><button class=\"ds-nav-item\">Workouts</button><button class=\"ds-nav-item\">Measurements</button></nav>",
+      "css": ".ds-nav{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:flex;flex-direction:column;gap:2px;width:220px;padding:14px;background:var(--plate,#f8f9fa);border:1px solid var(--rule-strong,#b3bbc1)}.ds-nav-item{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;text-align:left;padding:9px 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--ink-2,#3c444c);font-weight:550;font-size:0.92rem;cursor:pointer;transition:background-color 140ms ease,color 140ms ease}.ds-nav-item:hover{background:var(--plate-sunk,#e3e7ea);color:var(--ink,#15191d)}.ds-nav-item.active{background:var(--ink,#15191d);color:#fff}.ds-nav-item:focus-visible{outline:2px solid var(--ink,#15191d);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter toggle; selected inverts to ink.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Squat</button><button class=\"ds-chip\" aria-pressed=\"false\">Bench</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;padding:6px 11px;border-radius:4px;border:1px solid var(--rule-strong,#b3bbc1);background:var(--plate,#f8f9fa);color:var(--ink-2,#3c444c);font-size:0.82rem;font-weight:550;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease}.ds-chip:hover{border-color:var(--nickel-3,#9aa3aa);color:var(--ink,#15191d)}.ds-chip[aria-pressed=true]{background:var(--ink,#15191d);border-color:var(--ink,#15191d);color:#fff}.ds-chip:focus-visible{outline:2px solid var(--ink,#15191d);outline-offset:2px}"
+    },
+    {
+      "name": "Reading Plate",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "Enamel plate with ruled reading cells in condensed tabular numerals.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-cell\"><div class=\"ds-label\">Body weight</div><div class=\"ds-reading\">82.4<small>kg</small></div><div class=\"ds-meta\">-0.6 this week</div></div><div class=\"ds-cell\"><div class=\"ds-label\">Top lift</div><div class=\"ds-reading\">160<small>kg</small></div><div class=\"ds-meta\">Back squat</div></div></div>",
+      "css": ".ds-plate{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;background:var(--plate,#f8f9fa);border:1px solid var(--rule-strong,#b3bbc1);border-radius:8px;box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 2px 4px -2px rgba(21,25,29,0.12),0 12px 24px -16px rgba(21,25,29,0.22);color:var(--ink,#15191d)}.ds-cell{padding:16px 20px 18px}.ds-cell+.ds-cell{border-left:1px solid var(--rule,#d3d9dd)}.ds-label{font-size:0.72rem;font-weight:650;text-transform:uppercase;letter-spacing:0.09em;color:var(--ink-3,#5a636b)}.ds-reading{margin-top:8px;font-stretch:72%;font-variation-settings:'wdth' 72;font-weight:650;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}.ds-reading small{margin-left:4px;font-size:0.95rem;font-weight:500;color:var(--ink-3,#5a636b)}.ds-meta{margin-top:8px;font-size:0.8rem;color:var(--ink-3,#5a636b)}"
+    },
+    {
+      "name": "Gap Tag",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Dashed caution tag for a missed weigh-in.",
+      "html": "<span class=\"ds-gap\">No weigh-in</span>",
+      "css": ".ds-gap{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:2px 7px;border-radius:3px;border:1px dashed #c89a55;background:var(--caution-tint,#f4e8d4);color:var(--caution,#8a5200);font-size:0.76rem;font-weight:600}"
+    },
+    {
+      "name": "Beam Scale",
+      "kind": "custom",
+      "refersTo": "poise-reading",
+      "description": "Signature graduated beam with a poise readout and the balance pointer.",
+      "html": "<div class=\"ds-beam\"><div class=\"ds-beam-track\"><div class=\"ds-beam-bar\"><span class=\"ds-beam-ticks\"></span></div><div class=\"ds-poise\" style=\"left:62%\"><span class=\"ds-poise-reading\">82.4<small>kg</small></span><span class=\"ds-poise-body\"></span></div></div><div class=\"ds-loop\"><span class=\"ds-needle\"></span></div></div>",
+      "css": ".ds-beam{font-family:'Archivo Variable','Archivo',system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:20px;align-items:end;width:420px}.ds-beam-track{position:relative;padding-top:40px}.ds-beam-bar{position:relative;height:46px;border:1.5px solid var(--ink,#15191d);border-radius:2px;background:#fff}.ds-beam-ticks{position:absolute;inset:0 0 auto 0;height:17px;background-image:repeating-linear-gradient(90deg,var(--ink,#15191d) 0 1.5px,transparent 1.5px 10%),repeating-linear-gradient(90deg,var(--ink-2,#3c444c) 0 1px,transparent 1px 2%);background-size:100% 17px,100% 9px;background-repeat:no-repeat}.ds-poise{position:absolute;top:0;bottom:0;width:0}.ds-poise-reading{position:absolute;top:0;left:0;transform:translateX(-50%);display:inline-flex;align-items:baseline;gap:3px;padding:5px 9px;border-radius:3px;background:var(--ink,#15191d);color:#fff;font-stretch:75%;font-variation-settings:'wdth' 75;font-weight:650;font-size:1.15rem;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-poise-reading small{font-size:0.72rem;font-weight:500;color:#c8ced3}.ds-poise-body{position:absolute;top:36px;bottom:-6px;left:-9px;width:18px;border-radius:2px;background:var(--ink,#15191d)}.ds-loop{position:relative;width:30px;height:70px;border:2px solid var(--ink,#15191d);border-radius:3px;background:var(--plate,#f8f9fa)}.ds-needle{position:absolute;left:-22px;top:50%;width:40px;height:4px;margin-top:-2px;border-radius:2px;background:var(--signal,#c42a1f);transform-origin:0 50%;transition:transform 1200ms cubic-bezier(0.16,1,0.3,1)}.ds-beam:hover .ds-needle{transform:rotate(-14deg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calibrated Beam Scale",
+    "overview": "Gymlog is drawn as a physician's beam scale: cool white enamel, nickel rules, engraved near-black ink, and one red balance pointer. Every surface reads like part of the same instrument. The signature object is a graduated beam drawn in CSS, on which bodyweight and bar load sit as poises on parallel scales, with a pointer loop on the right that reads \"balanced\" (green) or \"open\" (red). Panels are enamel plates bolted onto that ground, carrying readings in condensed tabular numerals and maker's-plate labels in wide engraved caps.\n\nThe density is that of a measuring tool: hairline rules, ruled table rows, tight readable labels and large numbers. Decoration comes from the instrument's own grammar (graduation ticks, ruled grids at the beam's pitch, recency ink on records, dashed caution tags for missed days), never from gradients, glow, or imagery. It is a light world only (`color-scheme: light`), and it rejects the dark-neon fitness hero and the split hero with a phone mockup.\n\nOne variable family, Archivo, does all the typographic work through its width axis: wide (125%) for engraved headlines and the maker's plate, normal (100%) for prose, condensed (72-78%) for every measured number.",
+    "keyCharacteristics": [
+      "White enamel ground with nickel hairlines and engraved ink; one red signal.",
+      "The beam scale as the signature component, reused on landing and home.",
+      "One type family, three widths: wide caps, normal prose, condensed tabular readings.",
+      "Enamel plates with a 1px nickel border and a soft, offset, inset-highlighted shadow.",
+      "Instrument-native ornament only: ticks, ruled grids, graduation bands."
+    ],
+    "rules": [
+      {
+        "name": "The One Pointer Rule",
+        "body": "Signal red means \"now\" or \"the primary action\" and nothing else. One red primary button per view; never red for decoration, headings, or category color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Carries It Rule",
+        "body": "Hierarchy is built from the four ink steps and the rule weights, not from color. Active navigation and selected chips invert to solid ink on white, not to red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Recency Ink Rule",
+        "body": "In a record list the newest row prints in full ink and older rows step down through ink-2 to ink-3. Recency is shown by ink weight, not badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Widths Rule",
+        "body": "Width encodes role: wide is engraved identity, normal is prose, condensed is measurement. Never set prose wide or headlines condensed.",
+        "section": "typography"
+      },
+      {
+        "name": "The Every Number Is A Reading Rule",
+        "body": "Every measured value (load, weight, date counts, deltas) uses condensed tabular numerals so columns align and values never jitter while counting.",
+        "section": "typography"
+      },
+      {
+        "name": "The Selected Is A Ring Rule",
+        "body": "Selection on wells (today's day cell, active unit card) is a doubled 1px ink ring (`border-color` plus `0 0 0 1px` shadow), not a fill or a glow; red ring when today is a missed weigh-in.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use signal red only for the needle, the primary action, and \"now / missing today\" states.",
+      "**Do** set every measured number in condensed (72-78% width) tabular Archivo at weight 560-650, with the unit in smaller ink-3 type.",
+      "**Do** build panels as enamel plates: plate fill, 1px rule-strong or nickel-3 border, 8px corners, the Plate shadow.",
+      "**Do** put user input and data into white wells (inputs, beam bar, chart frames) set into plates.",
+      "**Do** mark missing data with dashed borders and the caution wash, and selection with a doubled 1px ink ring.",
+      "**Do** reuse the beam scale wherever bodyweight and training load are read together.",
+      "**Do** honor `prefers-reduced-motion`: every animation and transition collapses to its final state."
+    ],
+    "donts": [
+      "**Don't** add a dark theme, neon accents, or a dark fitness hero; the world is light enamel only.",
+      "**Don't** use a split hero with a phone mockup.",
+      "**Don't** introduce a second typeface or a separate monospace; widths of Archivo do all roles.",
+      "**Don't** use red for headings, decoration, category color, or more than one primary button per view.",
+      "**Don't** use hard-offset shadows, glows, or gradient fills on plates or buttons.",
+      "**Don't** round controls beyond 6px or plates beyond 8px; pills are only for switches and counts.",
+      "**Don't** fabricate social proof, user counts, or prices; demo data is always labelled with a sample tag.",
+      "**Don't** reference the legacy `--accent-*`, `--bg-*`, `--text-*` aliases in new work; they exist only so not-yet-redesigned views keep rendering and map onto the tokens above."
+    ]
+  }
+}
