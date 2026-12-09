@@ -1,6 +1,27 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitSystem } from '../../shared/types.ts';
 import { kgToDisplayWeight, weightUnitLabel } from '../../shared/units.ts';
+
+/** Reads an ISO day (2026-12-08) the way the rest of the app does ("Dec 8"); other labels pass through. */
+function formatChartLabel(label: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(label);
+  if (!match) return label;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+/** Round axis steps (…0.5, 1, 2, 2.5, 5, 10…) giving about four gridlines across the range. */
+function niceStep(range: number): number {
+  const rough = range / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  for (const factor of [1, 2, 2.5, 5, 10]) {
+    if (rough <= factor * magnitude) return factor * magnitude;
+  }
+  return 10 * magnitude;
+}
+
+/** Fallback drawing width before the frame has been measured. */
+const DEFAULT_CHART_WIDTH = 680;
 
 export interface ChartPoint {
   label: string;
@@ -17,6 +38,8 @@ interface InteractiveLineChartProps {
   gradientId: string;
   emptyMessage: string;
   height?: number;
+  /** Lets the chart's plate rise into view on scroll with the rest of the page. */
+  reveal?: boolean;
 }
 
 export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
@@ -24,14 +47,31 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
   subtitle,
   points,
   unitLabel,
-  accentColor = '#15191D',
+  accentColor = 'var(--ink)',
   gradientId,
   emptyMessage,
   height = 230,
+  reveal = false,
 }) => {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
-  const width = 680;
+  // Draw at the frame's real width so labels stay 11px on a phone instead of scaling down.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(DEFAULT_CHART_WIDTH);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const styles = getComputedStyle(frame);
+      const inner =
+        frame.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+      if (inner > 0) setWidth(Math.round(inner));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
   const padLeft = 52;
   const padRight = 22;
   const padTop = 20;
@@ -74,14 +114,23 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
         ? ''
         : `${linePath} L ${coords[coords.length - 1]!.x.toFixed(1)} ${baselineY.toFixed(1)} L ${coords[0]!.x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
 
-    const yTicks = [0, 0.5, 1].map((ratio) => {
-      const val = maxVal - ratio * (maxVal - minVal);
-      const y = padTop + ratio * innerH;
-      return { val, y };
-    });
+    // Gridlines sit at round values, each at its true height, so equal gaps mean equal amounts.
+    const step = niceStep(maxVal - minVal);
+    const decimals = step < 1 ? (Number.isInteger(step * 10) ? 1 : 2) : 0;
+    const yTicks: { val: number; y: number; text: string }[] = [];
+    for (let val = Math.ceil(minVal / step) * step; val <= maxVal + step * 1e-6; val += step) {
+      yTicks.push({
+        val,
+        y: padTop + (1 - (val - minVal) / (maxVal - minVal)) * innerH,
+        text: val.toLocaleString(undefined, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        }),
+      });
+    }
 
     return { coords, linePath, areaPath, yTicks, baselineY, innerW };
-  }, [points, height]);
+  }, [points, height, width]);
 
   const activePoint =
     geometry && hoverIdx !== null && geometry.coords[hoverIdx]
@@ -105,7 +154,10 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
   };
 
   return (
-    <div className="card">
+    <div
+      className="card"
+      data-reveal={reveal ? '' : undefined}
+    >
       <div className="card-header">
         <div>
           <h3 className="card-title">{title}</h3>
@@ -117,14 +169,14 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
               {activePoint.point.value.toFixed(1)} {unitLabel}
             </div>
             <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              {activePoint.point.label}
+              {formatChartLabel(activePoint.point.label)}
               {activePoint.point.sublabel ? ` · ${activePoint.point.sublabel}` : ''}
             </div>
           </div>
         )}
       </div>
 
-      <div className="chart-frame">
+      <div className="chart-frame" ref={frameRef}>
         {!geometry ? (
           <div className="chart-empty">{emptyMessage}</div>
         ) : (
@@ -138,8 +190,8 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={accentColor} stopOpacity="0.1" />
-                <stop offset="100%" stopColor={accentColor} stopOpacity="0.01" />
+                <stop offset="0%" stopColor={accentColor} stopOpacity="0.14" />
+                <stop offset="100%" stopColor={accentColor} stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -150,18 +202,18 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                   y1={tick.y}
                   x2={width - padRight}
                   y2={tick.y}
-                  stroke="rgba(21,25,29,0.1)"
+                  stroke="rgba(238,240,242,0.1)"
                   strokeDasharray="4 4"
                 />
                 <text
                   x={padLeft - 8}
                   y={tick.y + 4}
                   textAnchor="end"
-                  fill="#5A636B"
+                  fill="var(--ink-3)"
                   fontSize="11"
                   fontFamily="Archivo Variable, sans-serif" fontStretch="78%"
                 >
-                  {tick.val.toFixed(0)}
+                  {tick.text}
                 </text>
               </g>
             ))}
@@ -187,7 +239,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                 y1={padTop}
                 x2={activePoint.x}
                 y2={geometry.baselineY}
-                stroke="rgba(21,25,29,0.28)"
+                stroke="rgba(238,240,242,0.32)"
                 strokeDasharray="3 3"
               />
             )}
@@ -200,7 +252,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                   cx={c.x}
                   cy={c.y}
                   r={isSelected ? 5.5 : 3.2}
-                  fill={isSelected ? accentColor : '#FFFFFF'}
+                  fill={isSelected ? accentColor : 'var(--plate-sunk)'}
                   stroke={accentColor}
                   strokeWidth={isSelected ? 2.5 : 2}
                 />
@@ -227,11 +279,11 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                           ? 'end'
                           : 'middle'
                     }
-                    fill="#5A636B"
+                    fill="var(--ink-3)"
                     fontSize="11"
                     fontFamily="Archivo Variable, sans-serif" fontStretch="78%"
                   >
-                    {c.point.label}
+                    {formatChartLabel(c.point.label)}
                   </text>
                 );
               });

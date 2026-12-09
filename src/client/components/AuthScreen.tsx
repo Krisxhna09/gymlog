@@ -3,6 +3,7 @@ import { ArrowRight, Check, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import type { BootstrapPayload, UnitSystem } from '../../shared/types.ts';
 import { api, ApiError } from '../api/client.ts';
 import { BrandMark, ScaleBeam, type BeamRow } from './ScaleBeam.tsx';
+import { useScrollReveal } from './useScrollReveal.ts';
 
 interface AuthScreenProps {
   onSuccess: (payload: BootstrapPayload) => void;
@@ -73,6 +74,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   const [error, setError] = useState<string | null>(null);
   const userIdRef = useRef<HTMLInputElement>(null);
   const formPlateRef = useRef<HTMLElement>(null);
+  const landingRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(landingRef);
 
   const detectedTimezone = (() => {
     try {
@@ -85,7 +89,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   const goTo = (next: Mode) => {
     setMode(next);
     setError(null);
-    formPlateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    formPlateRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     window.setTimeout(() => userIdRef.current?.focus({ preventScroll: true }), 250);
   };
 
@@ -134,7 +139,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="landing">
+    <div className="landing" ref={landingRef}>
       <div className="landing-wrap">
         <header className="landing-header">
           <div className="brand-mark">
@@ -153,7 +158,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
         </header>
 
         <main>
-          <section className="landing-beam" aria-labelledby="landing-headline">
+          <section
+            className="landing-beam"
+            aria-labelledby="landing-headline"
+            data-reveal=""
+          >
             <ScaleBeam
               rows={SAMPLE_BEAM}
               pointerState="balanced"
@@ -168,12 +177,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
           </section>
 
           <section className="landing-hero">
-            <div className="landing-head">
+            <div className="landing-head" data-reveal="">
               <h1 className="landing-headline" id="landing-headline">
                 Your bodyweight and your bar, on one beam.
               </h1>
             </div>
-            <div className="landing-lede-block">
+            <div className="landing-lede-block" data-reveal="">
               <p className="landing-lede">
                 Gymlog keeps every set and every weigh-in in one record. Volume, personal records
                 and estimated 1RM sit beside your weight trend and BMI, so you can see whether your
@@ -196,6 +205,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               className="auth-card"
               aria-labelledby="auth-card-title"
               ref={formPlateRef}
+              data-reveal=""
             >
               <h2 className="auth-card-title" id="auth-card-title">
                 {mode === 'register' ? 'Start your record' : 'Welcome back'}
@@ -206,7 +216,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   : 'Sign in to log today’s session.'}
               </p>
 
-              <div className="segmented-tabs" role="tablist" aria-label="Account">
+              <div
+                className="segmented-tabs"
+                role="tablist"
+                aria-label="Account"
+                data-active={mode === 'login' ? '1' : '0'}
+              >
+                <span className="segmented-lens" aria-hidden="true" />
                 <button
                   type="button"
                   role="tab"
@@ -239,7 +255,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </div>
               )}
 
-              <form className="form-stack" onSubmit={handleSubmit} noValidate>
+              <form key={mode} className="form-stack auth-form" onSubmit={handleSubmit} noValidate>
                 <div className="field">
                   <label htmlFor="auth-userid">User ID</label>
                   <input
@@ -375,38 +391,41 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
           <section className="landing-record" aria-labelledby="record-heading">
             <div>
-              <h2 className="landing-h2" id="record-heading">
-                Every weigh‑in sits next to every session.
-              </h2>
-              <p>
-                Lifters cut, bulk and peak against a scale and a bar at the same time. Gymlog reads
-                them together, and marks the days the record went quiet instead of hiding them.
-              </p>
+              <div data-reveal="">
+                <h2 className="landing-h2" id="record-heading">
+                  Every weigh‑in sits next to every session.
+                </h2>
+                <p>
+                  Lifters cut, bulk and peak against a scale and a bar at the same time. Gymlog
+                  reads them together, and marks the days the record went quiet instead of hiding
+                  them.
+                </p>
+              </div>
 
               <dl className="spec-list">
-                <div>
+                <div data-reveal="">
                   <dt>Logs</dt>
                   <dd>Exercise, sets, reps, load and notes. Volume is worked out for you.</dd>
                 </div>
-                <div>
+                <div data-reveal="">
                   <dt>Reads</dt>
                   <dd>7-day volume, best lifts, estimated 1RM, weight trend and BMI.</dd>
                 </div>
-                <div>
+                <div data-reveal="">
                   <dt>Reminds</dt>
                   <dd>
                     A daily weigh-in at your time and timezone, a monthly height check, in-app or
                     as a push notification. Snooze for 15 minutes up to tomorrow.
                   </dd>
                 </div>
-                <div>
+                <div data-reveal="">
                   <dt>Converts</dt>
                   <dd>Switch between kg / cm and lbs / ft-in at any time. History converts with you.</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="record-plate">
+            <div className="record-plate" data-reveal="">
               <div className="record-plate-head">
                 <strong>Week of 29 Nov</strong>
                 <span className="sample-tag">Sample data</span>
@@ -462,10 +481,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
           </section>
 
           <section className="landing-close">
-            <h2>Put your first weigh‑in on the beam today.</h2>
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => goTo('register')}>
-              Create account <ArrowRight size={17} aria-hidden="true" />
-            </button>
+            <h2 data-reveal="">
+              Put your first weigh‑in on the beam today.
+            </h2>
+            <div data-reveal="">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => goTo('register')}>
+                Create account <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
           </section>
         </main>
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Dumbbell, Plus, TrendingUp } from 'lucide-react';
 import type {
   HeightEntry,
@@ -19,6 +19,10 @@ import {
 } from '../../shared/units.ts';
 import { InteractiveLineChart, buildWeightChartPoints } from './ProgressCharts.tsx';
 import { ScaleBeam, beamScaleFor, type BeamRow } from './ScaleBeam.tsx';
+import { useScrollReveal } from './useScrollReveal.ts';
+
+/** Home plays its entrance once per visit; coming back to the tab shows it at rest. */
+let homeEntranceShown = false;
 
 export type NavTab = 'dashboard' | 'workouts' | 'measurements' | 'reminders' | 'account';
 
@@ -58,6 +62,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const [quickWeight, setQuickWeight] = useState('');
   const [savingWeight, setSavingWeight] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [restOnScreen] = useState(() => homeEntranceShown);
+
+  useScrollReveal(rootRef, restOnScreen);
+  useEffect(() => {
+    homeEntranceShown = true;
+  }, []);
 
   const unit = weightUnitLabel(unitSystem);
   const todayStr = formatLocalDateYmd();
@@ -227,11 +238,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         : `Due today · ${reminderSettings.timezone}`;
 
   return (
-    <div className="form-stack" style={{ gap: 20 }}>
+    <div className="form-stack" style={{ gap: 20 }} ref={rootRef}>
       {(unreadWeightNotif || showHeightPromptBanner) && (
         <div className="form-stack" style={{ gap: 10 }}>
           {unreadWeightNotif && (
-            <div className="alert alert-volt" role="status">
+            <div className="alert alert-volt" role="status" data-reveal="">
               <div>
                 <div style={{ fontWeight: 700 }}>{unreadWeightNotif.title}</div>
                 <div style={{ fontSize: '0.86rem', color: 'var(--ink-2)' }}>{unreadWeightNotif.body}</div>
@@ -256,7 +267,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           )}
 
           {showHeightPromptBanner && (
-            <div className="alert alert-cyan" role="status">
+            <div className="alert alert-cyan" role="status" data-reveal="">
               <div>
                 <div style={{ fontWeight: 700 }}>Monthly height check is due</div>
                 <div style={{ fontSize: '0.86rem' }}>
@@ -287,7 +298,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* Today's reading: body and bar on one beam */}
-      <section className="reading-plate" aria-labelledby="reading-heading">
+      <section
+        className="reading-plate"
+        aria-labelledby="reading-heading"
+        data-reveal=""
+      >
         <div className="reading-head">
           <h2 id="reading-heading">Today’s reading</h2>
           <span className="reading-head-meta">
@@ -358,6 +373,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>
                 <i className="legend-swatch trained" /> Trained
               </span>
+              <span>
+                <i className="legend-swatch today" /> Today
+              </span>
             </div>
           </div>
 
@@ -369,7 +387,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {loggedToday ? (
                 <span className="badge badge-emerald">Logged today</span>
               ) : (
-                <span className="badge badge-coral">Not logged yet</span>
+                <span className="badge badge-amber">Not logged yet</span>
               )}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -422,7 +440,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Readings strip */}
-      <section className="readings-strip" aria-label="Key readings">
+      <section className="readings-strip" aria-label="Key readings" data-reveal="">
         <div className="reading-cell">
           <div className="reading-cell-label">7-day volume</div>
           <div className="reading-cell-value">
@@ -446,8 +464,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div className="reading-cell-meta">
             {stats.weightDeltaDisplay !== null
-              ? `Across your last ${Math.min(weights.length, 8)} weigh-ins`
-              : 'Needs two weigh-ins'}
+              ? `Across your last ${Math.min(weights.length, 8)} weigh‑ins`
+              : 'Needs two weigh‑ins'}
           </div>
         </div>
 
@@ -457,7 +475,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="reading-cell-meta">
             {stats.latestHeight
               ? `${formatHeight(stats.latestHeight.heightCm, unitSystem)} · next check ${
-                  reminderSettings?.nextHeightDueDate ?? 'monthly'
+                  reminderSettings?.nextHeightDueDate
+                    ? shortDate(reminderSettings.nextHeightDueDate)
+                    : 'monthly'
                 }`
               : 'Add your height to see BMI'}
           </div>
@@ -475,15 +495,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="grid-asymmetric">
         <InteractiveLineChart
           title="Body weight"
-          subtitle={`Last ${Math.min(weights.length, 30)} weigh-ins, in ${unit}`}
+          subtitle={`Last ${Math.min(weights.length, 30)} weigh‑ins, in ${unit}`}
           points={weightChartPoints}
           unitLabel={unit}
-          accentColor="#15191D"
+          accentColor="var(--ink)"
           gradientId="dash-weight-grad"
           emptyMessage="Log your first weigh-in to start the trend line."
+          reveal
         />
 
-        <div className="card">
+        <div className="card" data-reveal="">
           <div className="card-header">
             <div>
               <h3 className="card-title">Best lifts</h3>
@@ -527,7 +548,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      <section className="card" aria-labelledby="recent-heading">
+      <section className="card" aria-labelledby="recent-heading" data-reveal="">
         <div className="card-header">
           <div>
             <h3 className="card-title" id="recent-heading">
@@ -556,21 +577,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <th>Exercise</th>
                   <th style={{ textAlign: 'right' }}>Sets × reps</th>
                   <th style={{ textAlign: 'right' }}>Load</th>
-                  <th style={{ textAlign: 'right' }}>Volume</th>
+                  <th className="hide-xs" style={{ textAlign: 'right' }}>
+                    Volume
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {workouts.slice(0, 6).map((w, idx) => (
                   <tr key={w.id} className={`ink-${idx}`}>
                     <td style={{ whiteSpace: 'nowrap' }}>{shortDate(w.workoutDate)}</td>
-                    <td style={{ fontWeight: 600 }}>{w.exercise}</td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
+                    <td className="col-name" style={{ fontWeight: 600 }}>
+                      {w.exercise}
+                    </td>
+                    <td className="mono" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {w.sets} × {w.reps}
                     </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
+                    <td className="mono" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {formatWeight(w.weightKg, unitSystem)}
                     </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
+                    <td className="mono hide-xs" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {Math.round(w.sets * w.reps * kgToDisplayWeight(w.weightKg, unitSystem)).toLocaleString()} {unit}
                     </td>
                   </tr>
