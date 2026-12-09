@@ -864,20 +864,11 @@ export const App: React.FC = () => {
       {toasts.length > 0 && (
         <div className="toast-stack" aria-live="polite">
           {toasts.map((t) => (
-            <div
-              key={t.id}
-              className="toast"
-              style={
-                t.tone === 'error'
-                  ? { background: 'var(--signal)', borderColor: 'var(--signal-hover)' }
-                  : undefined
-              }
-            >
+            <div key={t.id} className={`toast ${t.tone === 'error' ? 'toast-error' : ''}`}>
               <span>{t.message}</span>
               <button
                 type="button"
-                className="btn-icon"
-                style={{ padding: 4, border: 0, background: 'transparent' }}
+                className="btn-icon btn-icon-bare"
                 aria-label="Dismiss message"
                 onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
               >
